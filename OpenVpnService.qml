@@ -15,6 +15,7 @@ Item {
   property string authName: ""
   property string authUsername: ""
   property string authPassword: ""
+  property string authCode: ""
   property var connectionInfo: ({})
   property bool nmcliAvailable: true
 
@@ -127,6 +128,7 @@ Item {
       authName = profile.name
       authUsername = ""
       authPassword = ""
+      authCode = ""
       setError("")
       return true
     }
@@ -142,6 +144,7 @@ Item {
     authName = ""
     authUsername = ""
     authPassword = ""
+    authCode = ""
     setError("")
   }
 
@@ -154,7 +157,7 @@ Item {
     if (!blank && (authUsername.trim() === "" || authPassword === "")) return
     busyUuid = authUuid
     setError("")
-    authProcess.input = authUsername.replace(/[\r\n]/g, "") + "\n" + authPassword.replace(/[\r\n]/g, "") + "\n"
+    authProcess.input = authUsername.replace(/[\r\n]/g, "") + "\n" + authPassword.replace(/[\r\n]/g, "") + "\n" + authCode.replace(/\s/g, "") + "\n"
     authProcess.command = [helperPath, authUuid]
     authProcess.running = true
   }
@@ -280,6 +283,7 @@ Item {
       write(input)
       input = ""
       service.authPassword = ""
+      service.authCode = ""
     }
     stdout: StdioCollector { waitForEnd: true }
     stderr: StdioCollector { waitForEnd: true; onStreamFinished: service.setError(text) }

@@ -366,7 +366,7 @@ Panel {
             spacing: Style.space(12)
 
             Text { width: parent.width; text: "Connect to " + root.authName; textFormat: Text.PlainText; color: root.foreground; font.family: root.fontFamily; font.pixelSize: Style.font.title; font.bold: true; elide: Text.ElideRight }
-            Text { width: parent.width; text: "Enter the credentials required by this OpenVPN profile. Certificate-only profiles need none \u2014 leave both blank and press Connect."; color: root.dim; wrapMode: Text.WordWrap; font.family: root.fontFamily; font.pixelSize: Style.font.caption }
+            Text { width: parent.width; text: "Enter the credentials required by this OpenVPN profile. Fill in the 2FA code only if the profile asks for one. Certificate-only profiles need none \u2014 leave everything blank and press Connect."; color: root.dim; wrapMode: Text.WordWrap; font.family: root.fontFamily; font.pixelSize: Style.font.caption }
 
             Text {
               visible: root.lastError !== ""
@@ -406,6 +406,23 @@ Panel {
               font.family: root.fontFamily
               font.pixelSize: Style.font.body
               onTextChanged: service.authPassword = text
+              Keys.onPressed: function(event) {
+                if (event.key === Qt.Key_Escape) { root.cancelAuthentication(); event.accepted = true }
+                else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) { codeField.forceActiveFocus(); event.accepted = true }
+              }
+            }
+
+            TextField {
+              id: codeField
+              width: parent.width
+              placeholderText: "2FA code (optional)"
+              text: service.authCode
+              foreground: root.foreground
+              accent: Color.accent
+              font.family: root.fontFamily
+              font.pixelSize: Style.font.body
+              inputMethodHints: Qt.ImhDigitsOnly
+              onTextChanged: service.authCode = text
               Keys.onPressed: function(event) {
                 if (event.key === Qt.Key_Escape) { root.cancelAuthentication(); event.accepted = true }
                 else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) { root.submitAuthentication(); event.accepted = true }
