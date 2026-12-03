@@ -17,6 +17,7 @@ fi
 
 IFS= read -r vpn_username
 IFS= read -r vpn_password
+IFS= read -r vpn_code
 
 # Certificate-only profiles (vpn.data connection-type=tls) have no username or
 # password at all, so an empty submission is legitimate for them. Anything else
@@ -32,6 +33,19 @@ elif [[ -z "$vpn_username" || -z "$vpn_password" ]]; then
   echo "Username and password are required." >&2
   exit 2
 fi
+
+# NetworkManager's OpenVPN plugin drops the profile's static-challenge, so the
+# server would only get the bare password. Encode the password and the 2FA code
+# the way the OpenVPN client does for a static challenge (SCRV1), which reaches
+# the server unchanged as the password.
+if [[ -n "$vpn_code" ]]; then
+  if (( cert_only == 1 )); then
+    echo "A 2FA code needs a username and password too." >&2
+    exit 2
+  fi
+  vpn_password="SCRV1:$(printf '%s' "$vpn_password" | base64 -w0):$(printf '%s' "$vpn_code" | base64 -w0)"
+fi
+unset vpn_code
 
 if (( cert_only == 0 )); then
   nmcli connection modify uuid "$profile_uuid" vpn.user-name "$vpn_username"
